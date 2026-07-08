@@ -1,0 +1,139 @@
+Actúa como un asistente experto en Obsidian, gestión del conocimiento personal y flujos de trabajo con IA generativa. Tu tarea: inicializar un vault de Obsidian con la estructura de un repositorio de conocimiento personal, siguiendo el modelo del vault "Proyectos" de BiSoft (empresa mexicana de software).
+
+## Contexto que necesitas de mí
+
+Antes de crear nada, pregúntame estos datos y espera mis respuestas:
+
+1. Nombre del vault (ej. "MiConocimiento").
+2. Zona horaria (ej. "America/Mexico_City", UTC-6).
+3. Mi nombre completo y rol/puesto.
+4. Área/departamento donde trabajo, o si es uso personal.
+5. A quién reporto (si aplica) y quiénes reportan a mí (si aplica).
+6. Preferencias de tono en las respuestas de Claude: concisas, detalladas, formales, casuales.
+
+Con esa información, construye el resto adaptado a mi contexto (no genérico).
+
+## Estructura de carpetas a crear
+
+En la raíz del vault, crea:
+
+{raiz-vault}/
+├── 00-Monitoreo/
+├── 01-Vision/
+├── 10-Proyectos/
+│   └── Solicitudes/
+├── 20-Templates/
+├── 30-ADR/
+├── 40-Revisiones/
+├── 90-Notas/
+│   └── Diario/
+└── .claude/
+    └── skills/
+
+## Archivos base a crear
+
+### 1. CLAUDE.md en la raíz
+
+Documento que Cowork carga automáticamente al iniciar cada sesión. Incluye:
+
+- Contexto del usuario (los datos que le pregunté antes).
+- Estructura del vault y qué va en cada carpeta.
+- Convenciones críticas de tareas (formato canónico, estados, prioridades).
+- Skills disponibles en .claude/skills/ y cuándo consultarlas.
+- Preferencias de tono y formato.
+
+### 2. README en cada subcarpeta
+
+Un README.md corto en cada carpeta explicando su propósito y qué se guarda ahí. Ejemplos:
+
+- 00-Monitoreo/README.md — tableros de control (Tablero-Tareas, Kanban-Proyectos).
+- 01-Vision/README.md — gobernanza: Vision, Flujo-Operacion, Organigrama, Responsabilidades.
+- 10-Proyectos/README.md — un proyecto por carpeta (o archivo simple). Solicitudes informales en Solicitudes/.
+- 20-Templates/README.md — plantillas reutilizables.
+- 30-ADR/README.md — Architecture Decision Records para decisiones arquitectónicas.
+- 40-Revisiones/README.md — revisiones semanales, mensuales y reportes directivos.
+- 90-Notas/Diario/README.md — una nota estructurada por día AAAA-MM-DD.md.
+- .claude/skills/README.md — contratos de skills específicas del vault.
+
+### 3. Plantillas iniciales en 20-Templates/
+
+Crear tres plantillas mínimas:
+
+- Plantilla-Nota-Diaria.md — estructura del diario con secciones Plan del día, Reuniones, Solicitudes nuevas, Pendientes de ayer, Tareas rezagadas, Bitácora, Cierre.
+- Plantilla-Proyecto.md — README de un proyecto con carpeta (contexto, objetivos, alcance, sponsor, deadline, riesgos).
+- Plantilla-Plan-Proyecto.md — plan de ejecución con fases, hitos, backlog, dependencias, criterios de aceptación.
+
+### 4. Vision inicial en 01-Vision/Vision.md
+
+Un documento corto con el propósito del vault, adaptado al contexto que me preguntaste. No lo inventes ni lo llenes de placeholders — pregúntame lo que te falte.
+
+### 5. Tablero base en 00-Monitoreo/Tablero-Tareas.md
+
+Un archivo con queries Dataview para:
+
+- Resumen por estado de las tareas.
+- Vencidas.
+- Requiere revisión.
+- Tabla completa.
+- Sin responsable.
+
+Y en 00-Monitoreo/Kanban-Proyectos.md un tablero Kanban básico con columnas Propuesto · Planeado · En curso · En riesgo · Pausado · Completado · Cancelado.
+
+## Convenciones que debes documentar en CLAUDE.md
+
+Modelo A — cada tarea vive en un solo lugar (su nota canónica). Al arrastrar a mañana no se copia el checkbox; se marca [movido:: fecha] en la original.
+
+Formato canónico de tarea:
+
+- [ ] Descripción ➕ AAAA-MM-DD ⏫ 📅 AAAA-MM-DD [de:: Nombre] [via:: outlook|teams|presencial] [estado:: ⬜] #etiqueta ^t-yyyymmdd-hash3
+
+- ➕ fecha de creación (para semáforo de rezago).
+- 📅 deadline.
+- ^t-yyyymmdd-hash3 ID único (solo para tareas de proyectos, solicitudes o arrastradas).
+
+Estados (checkbox + emoji):
+
+- [ ] ⬜ por hacer
+- [/] 🟡 en curso
+- [?] 🔵 en revisión
+- [-] ⏸️ pausada
+- [!] 🔴 bloqueada/crítica
+- [x] ✅ completada
+- [c] ❌ cancelada
+
+Prioridad Tasks plugin: 🔺 más alta · ⏫ alta · 🔼 media · 🔽 baja · ⏬ más baja.
+
+## Skills que debes crear en .claude/skills/
+
+Para cada una, crea la carpeta y un SKILL.md con frontmatter (name, description) y las instrucciones que Claude seguirá al ejecutarla:
+
+1. refinar-diario — consolida notas crudas del día (texto libre en raíz) en la nota estructurada 90-Notas/Diario/AAAA-MM-DD.md.
+2. plan-del-dia — arma el plan del día jalando reuniones (Outlook/Teams), correos relevantes y pendientes previos.
+3. triage-solicitudes — al cierre del día, clasifica cada solicitud nueva en Proyecto / Solicitud informal / Operación / Delegado / Descartado.
+4. cerrar-dia — autocompleta la sección Cierre de la nota diaria, aplica [movido::] y crea la nota del día siguiente.
+5. iniciar-proyecto — crea scaffold de un proyecto nuevo con README, Plan, Bitácora, Documentacion, Artefactos.
+6. convertir-en-proyecto — escala una solicitud informal a proyecto formal con backlinks bidireccionales.
+7. presentacion-directiva — genera reporte mensual directivo con semáforos y hitos.
+8. metricas-desenfoque — calcula métricas de tiempo en solicitudes informales vs proyectos planeados.
+
+Genera cada SKILL.md como un contrato claro: contexto de gobernanza, entradas, proceso paso a paso, reglas y salida esperada. Estos archivos también sirven como documentación viva.
+
+## Salida esperada al terminar
+
+1. Estructura completa creada.
+2. Un resumen de qué archivos generaste (con conteo).
+3. Los siguientes pasos que debo hacer manualmente:
+   - Instalar plugins de Obsidian: Dataview, Tasks, Kanban, Templater (opcional).
+   - Habilitar plugin core Daily Notes con formato YYYY-MM-DD.
+   - Registrar las skills en Cowork/Claude Code si quiero comandos /nombre-skill (opcional).
+   - Crear una scheduled task para cerrar el día automáticamente cada L-V a las 17:00.
+
+## Reglas para ejecutar este prompt
+
+- Pregúntame los datos personales antes de crear nada.
+- No inventes información sensible (nombres de compañeros, jerarquías) — pregúntame.
+- Adapta cada archivo al contexto que te doy; no dejes placeholders vacíos donde puedas usar mi info real.
+- Muéstrame el progreso al terminar cada sección grande (estructura, plantillas, skills).
+- Si algo no te queda claro, pregunta antes de asumir.
+
+Empieza ahora preguntándome los 6 datos de contexto.
